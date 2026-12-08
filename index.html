@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>Hisse ve Arsa Payı Hesaplayıcı</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:6px;font-family:Arial,Helvetica,sans-serif;color:#1d2433;background:transparent}
+.box{max-width:380px;margin:0;border:1px solid #d6dbe4;border-radius:12px;padding:16px;background:#fff}
+label{display:block;font-size:14px;margin:10px 0 4px}
+input,select{width:100%;padding:11px;font-size:16px;border:1px solid #c5ccd8;border-radius:8px;background:#fff}
+.row{display:flex;gap:6px;align-items:flex-end;max-width:260px}
+.row>div{flex:1 1 0;min-width:0}
+.row>.slash{flex:0 0 auto;padding-bottom:10px;font-size:20px;line-height:1}
+.go{width:100%;margin-top:14px;padding:13px;font-size:16px;font-weight:bold;border:0;border-radius:8px;background:#1f5fbf;color:#fff;cursor:pointer}
+.res{margin-top:14px;display:none}
+.res.show{display:block}
+.card{display:flex;justify-content:space-between;padding:10px 12px;border-radius:8px;background:#eef4ff;margin-top:6px;font-size:16px}
+.card b{font-size:17px}
+.err{color:#b3261e;font-size:14px;margin-top:10px;display:none}
+.note{font-size:12px;color:#5c667a;margin-top:12px;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="box">
+
+  <form id="f1" autocomplete="off">
+    <div class="row">
+      <div><label for="pay">Pay</label><input id="pay" inputmode="decimal" placeholder="154"></div>
+      <div class="slash">/</div>
+      <div><label for="payda">Payda</label><input id="payda" inputmode="decimal" placeholder="1400"></div>
+    </div>
+    <label for="alan1">Toplam arazi / parsel alanı (m²)</label>
+    <input id="alan1" inputmode="decimal" placeholder="5600">
+    <button class="go" type="submit">Hesapla</button>
+  </form>
+
+  <div class="err" id="err"></div>
+  <div class="res" id="res"></div>
+  <div class="note" id="note"></div>
+</div>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  function num(s){
+    s=String(s||'').trim().replace(/\s/g,'');
+    if(!s) return NaN;
+    if(s.indexOf(',')>-1){ s=s.replace(/\./g,'').replace(',','.'); }
+    else if(/^\d{1,3}(\.\d{3})+$/.test(s)){ s=s.replace(/\./g,''); }
+    return /^\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN;
+  }
+  function f(n,d){return n.toLocaleString('tr-TR',{maximumFractionDigits:d==null?2:d})}
+  function show(oran,alan,total){
+    var m2=alan*oran;
+    $('res').innerHTML=
+      '<div class="card"><span>Oran</span><b>'+f(oran,6)+'</b></div>'+
+      '<div class="card"><span>Yüzde</span><b>% '+f(oran*100,4)+'</b></div>'+
+      '<div class="card"><span>Metrekare karşılığı</span><b>'+f(m2)+' m²</b></div>'+
+      '<div class="card"><span>Dönüm karşılığı</span><b>'+f(m2/1000,3)+' dönüm</b></div>';
+    $('res').className='res show';
+  }
+  function err(m){ $('err').textContent=m; $('err').style.display='block'; $('res').className='res'; }
+  function clr(){ $('err').style.display='none'; }
+
+  $('f1').addEventListener('submit',function(e){
+    e.preventDefault(); clr();
+    var p=num($('pay').value),d=num($('payda').value),a=num($('alan1').value);
+    if(isNaN(p)||isNaN(d)||isNaN(a)) return err('Lütfen pay, payda ve alanı sayı olarak girin.');
+    if(d<=0||a<=0||p<0) return err('Payda ve alan sıfırdan büyük olmalı.');
+    if(p>d) return err('Pay, paydadan büyük olamaz.');
+    show(p/d,a);
+  });
+  $('note').textContent='Pay/payda tapu senedinde yazar. Hisseli tarla ve arsalar için geçerlidir. 1 dönüm = 1.000 m² alınmıştır.';
+})();
+</script>
+</body>
+</html>
